@@ -9,12 +9,16 @@ from urllib.error import HTTPError
 
 class OrchestratorClient:
     def __init__(self, base_url: str = None, api_key: str = None):
-        self.base_url = base_url or os.getenv("AO_API_URL", "https://api.agent-orchestrator.io")
+        self.base_url = (base_url or os.getenv("AO_API_URL", "https://api.agent-orchestrator.io")).rstrip("/")
         self.api_key = api_key or os.getenv("AO_API_KEY", "")
         self._session = None
 
+    def _build_url(self, path: str) -> str:
+        normalized_path = path if path.startswith("/") else f"/{path}"
+        return f"{self.base_url}/api/v2{normalized_path}"
+
     def _request(self, method: str, path: str, data: Dict = None) -> Dict:
-        url = f"{self.base_url}/api/v2{path}"
+        url = self._build_url(path)
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
